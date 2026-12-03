@@ -91,14 +91,14 @@ func (r *bootstrapKeyResource) Create(ctx context.Context, req resource.CreateRe
 	err = r.client.UpdateBoostrapKey(ctx, &payload)
 	if err != nil {
 		resp.Diagnostics.AddError(errorWritingBootstrapKey,
-			"error writing the bootstrapKey: "+err.Error())
+			"error writing the bootstrapKey: "+redactError(err, payload.ID))
 		return
 	}
 
-	bootstrapKey, err = r.client.GetBootstrapKey(ctx, bootstrapKey.ID)
+	bootstrapKey, err = r.client.GetBootstrapKey(ctx, payload.ID)
 	if err != nil {
 		resp.Diagnostics.AddError(errorReadingBootstrapKey,
-			"error reading the bootstrapKey: "+err.Error())
+			"error reading the bootstrapKey: "+redactError(err, payload.ID))
 		return
 	}
 
@@ -140,7 +140,7 @@ func (r *bootstrapKeyResource) Update(ctx context.Context, req resource.UpdateRe
 	err := r.client.UpdateBoostrapKey(ctx, &payload)
 	if err != nil {
 		resp.Diagnostics.AddError(errorWritingBootstrapKey,
-			"error writing the bootstrap key: "+err.Error())
+			"error writing the bootstrap key: "+redactError(err, payload.ID))
 		return
 	}
 
@@ -172,7 +172,7 @@ func (r *bootstrapKeyResource) Read(ctx context.Context, req resource.ReadReques
 	bootstrapKey, err := r.client.GetBootstrapKey(ctx, state.Id.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError(errorReadingBootstrapKey,
-			"error reading the bootstrap_key: "+err.Error())
+			"error reading the bootstrap_key: "+redactError(err, state.Id.ValueString()))
 
 		return
 	}
@@ -210,7 +210,7 @@ func (r *bootstrapKeyResource) Delete(ctx context.Context, req resource.DeleteRe
 	err := r.client.DeleteBootstrapKey(ctx, state.Id.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError(errorDeletingBootstrapKey,
-			"error deleting the bootstrap key: "+err.Error())
+			"error deleting the bootstrap key: "+redactError(err, state.Id.ValueString()))
 		return
 	}
 }
