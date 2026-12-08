@@ -14,10 +14,27 @@ permissions:
   contents: write
 
 jobs:
+  verify-tag:
+    name: Check that the tag is on main
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Compare the tagged commit with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)
+          if [ "$status" != "identical" ] && [ "$status" != "behind" ]; then
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main (compare status: $status)"
+            exit 1
+          fi
+
   goreleaser:
     runs-on: ubuntu-latest
     # The signing secrets are stored in the protected "release" environment.
     environment: release
+    needs: verify-tag
     steps:
       - uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29 # v4.1.6
         with:
